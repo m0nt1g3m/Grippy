@@ -79,6 +79,48 @@ func (r *ToDoRepository) Get(ctx context.Context, id uuid.UUID, userID uuid.UUID
 	return dbModel.toDomain()
 }
 
+func (r *ToDoRepository) List(ctx context.Context, userID uuid.UUID) ([]*todo.ToDo, error) {
+	query := `
+			SELECT id, user_id, title, content, is_completed, created_at, updated_at
+			FROM todo_schema.todos
+			WHERE user_id = $1
+			ORDER BY created_at DESC`
+
+	rows, err := r.db.Pool.Query(ctx, query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	items := make([]*todo.ToDo, 0)
+	for rows.Next() {
+		var dbModel todoModel
+		if err := rows.Scan(
+			&dbModel.ID,
+			&dbModel.UserID,
+			&dbModel.Title,
+			&dbModel.Content,
+			&dbModel.IsCompleted,
+			&dbModel.CreatedAt,
+			&dbModel.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+
+		item, err := dbModel.toDomain()
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
+
 func (r *ToDoRepository) Delete(ctx context.Context, id uuid.UUID, userID uuid.UUID) error {
 	query := `
 			DELETE FROM todo_schema.todos

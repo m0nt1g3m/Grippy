@@ -1,0 +1,14 @@
+name: grippy
+
+# Local development overlay:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file .env.prod up -d --build
+#
+# It publishes the backend on 127.0.0.1:8080 for the Next.js dev server and
+# relaxes cookies/CORS for http://localhost:3000.
+services:
+  backend:
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DEBUG: "true"
+      CORS_ALLOWED_ORIGINS: http://localhost:3000

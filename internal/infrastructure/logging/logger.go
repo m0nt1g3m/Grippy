@@ -22,7 +22,7 @@ func New(debug bool) (*Logger, error) {
 	logFile := filepath.Join(logDir, "app.log")
 
 	if err := os.MkdirAll(logDir, 0755); err != nil {
-		fmt.Printf("Не удалось создать директорию для логов: %v\n", err.Error())
+		fmt.Printf("Failed to create directory for logs: %v\n", err.Error())
 		os.Exit(1)
 	}
 

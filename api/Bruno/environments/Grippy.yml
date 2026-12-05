@@ -7,8 +7,10 @@ variables:
     value: 01a1dad1-dc1c-736b-a5fd-2d172e1101f4
     description: ""
   - name: address
-    value: http://0.0.0.0:8080
-    description: "Dev: http://0.0.0.0:8080"
+    value: https://grippy.work.gd
+    description: |-
+      Prod: https://grippy.work.gd
+      Dev: http://0.0.0.0:8080
   - name: email
     value: developer.m0nt1g3m@gmail.com
     description: ""
