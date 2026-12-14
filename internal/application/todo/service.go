@@ -46,6 +46,10 @@ func (s *Service) Get(ctx context.Context, id uuid.UUID, userID uuid.UUID) (*tod
 	return t, nil
 }
 
+func (s *Service) List(ctx context.Context, userID uuid.UUID) ([]*todo.ToDo, error) {
+	return s.repo.List(ctx, userID)
+}
+
 func (s *Service) Update(ctx context.Context, input UpdateToDoInput) (*todo.ToDo, error) {
 	t, err := s.repo.Get(ctx, input.ID, input.UserID)
 

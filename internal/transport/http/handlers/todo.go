@@ -19,11 +19,13 @@ type Router interface {
 	Get(path string, h http.HandlerFunc, mw ...interface{})
 	Post(path string, h http.HandlerFunc, mw ...interface{})
 	Put(path string, h http.HandlerFunc, mw ...interface{})
+	Delete(path string, h http.HandlerFunc, mw ...interface{})
 }
 
 type ToDoService interface {
 	Save(ctx context.Context, input todo.CreateToDoInput) (*domain.ToDo, error)
-	Get(ctx context.Context, id uuid.UUID, userID uuid.UUID) *domain.ToDo
+	Get(ctx context.Context, id uuid.UUID, userID uuid.UUID) (*domain.ToDo, error)
+	List(ctx context.Context, userID uuid.UUID) ([]*domain.ToDo, error)
 	Update(ctx context.Context, input todo.UpdateToDoInput) (*domain.ToDo, error)
 	Delete(ctx context.Context, id uuid.UUID, userID uuid.UUID) error
 }
@@ -43,6 +45,7 @@ func NewToDoHandler(service *todo.Service, logger *logging.Logger) *ToDoHandler 
 func (h *ToDoHandler) RegisterRoutes(r *router.Router) {
 	r.Post("/add", h.Create)
 	r.Get("/get", h.Get)
+	r.Get("/list", h.List)
 	r.Put("/update", h.Update)
 	r.Delete("/delete", h.Delete)
 }
@@ -101,6 +104,27 @@ func (h *ToDoHandler) Get(w http.ResponseWriter, r *http.Request) {
 	}
 
 	respondWithJSON(w, http.StatusOK, h.mapToResponse(t))
+}
+
+func (h *ToDoHandler) List(w http.ResponseWriter, r *http.Request) {
+	userID, err := getUserIDFromContext(r)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	items, err := h.service.List(r.Context(), userID)
+	if err != nil {
+		h.handleDomainError(w, err)
+		return
+	}
+
+	responses := make([]dto.ToDoResponse, 0, len(items))
+	for _, t := range items {
+		responses = append(responses, h.mapToResponse(t))
+	}
+
+	respondWithJSON(w, http.StatusOK, responses)
 }
 
 func (h *ToDoHandler) Update(w http.ResponseWriter, r *http.Request) {

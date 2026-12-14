@@ -16,19 +16,19 @@ type Logger struct {
 	file *lumberjack.Logger
 }
 
-func New(env string) (*Logger, error) {
+func New(debug bool) (*Logger, error) {
 
 	logDir := "logs"
 	logFile := filepath.Join(logDir, "app.log")
 
 	if err := os.MkdirAll(logDir, 0755); err != nil {
-		fmt.Printf("Не удалось создать директорию для логов: %v\n", err.Error())
+		fmt.Printf("Failed to create directory for logs: %v\n", err.Error())
 		os.Exit(1)
 	}
 
 	encoderConfig := zap.NewDevelopmentEncoderConfig()
 
-	if env == "production" {
+	if !debug {
 		encoderConfig = zap.NewProductionEncoderConfig()
 	}
 	encoderConfig.EncodeTime = zapcore.ISO8601TimeEncoder
@@ -40,7 +40,7 @@ func New(env string) (*Logger, error) {
 	fileConfig.EncodeLevel = zapcore.CapitalColorLevelEncoder
 
 	var consoleEncoder, fileEncoder zapcore.Encoder
-	if env == "production" {
+	if !debug {
 		consoleEncoder = zapcore.NewJSONEncoder(consoleConfig)
 		fileEncoder = zapcore.NewJSONEncoder(fileConfig)
 	} else {
@@ -52,7 +52,7 @@ func New(env string) (*Logger, error) {
 	logFileWriter := &lumberjack.Logger{Filename: logFile, MaxSize: 10, MaxBackups: 5, MaxAge: 30, Compress: true}
 
 	level := zap.NewAtomicLevelAt(zapcore.DebugLevel)
-	if env == "production" {
+	if !debug {
 		level = zap.NewAtomicLevelAt(zapcore.InfoLevel)
 	}
 

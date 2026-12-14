@@ -65,6 +65,20 @@ paths:
         - updatetodo: []
       servers:
         - url: http://0.0.0.0:8080
+  /api/v1/todo/list:
+    get:
+      summary: ListToDo
+      operationId: volumes_development_projects_grippy_api_bruno_v1_todo_listtodo_yml
+      description: Returns all todos of the authenticated user ordered by creation date (newest first).
+      tags:
+        - v1
+      responses:
+        '200':
+          description: ''
+      security:
+        - listtodo: []
+      servers:
+        - url: http://0.0.0.0:8080
   /api/v1/todo/get:
     get:
       summary: GetToDo
@@ -305,6 +319,9 @@ components:
       type: http
       scheme: bearer
     gettodo:
+      type: http
+      scheme: bearer
+    listtodo:
       type: http
       scheme: bearer
     getprofile:

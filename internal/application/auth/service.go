@@ -4,6 +4,7 @@ import (
 	"Grippy/internal/domain/auth"
 	"Grippy/internal/domain/user"
 	"context"
+	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -56,15 +57,18 @@ func NewService(
 }
 
 func (s *Service) SignUp(ctx context.Context, input SignUpInput) (*user.User, error) {
+	email := strings.ToLower(strings.TrimSpace(input.Email))
+	username := strings.TrimSpace(input.Username)
+
 	if len(input.Password) < 6 {
 		return nil, user.ErrWeakPassword
 	}
 
-	if _, err := s.userRepo.GetByEmail(ctx, input.Email); err == nil {
+	if _, err := s.userRepo.GetByEmail(ctx, email); err == nil {
 		return nil, user.ErrUserAlreadyExists
 	}
 
-	if _, err := s.userRepo.GetByUsername(ctx, input.Username); err == nil {
+	if _, err := s.userRepo.GetByUsername(ctx, username); err == nil {
 		return nil, user.ErrUsernameAlreadyExists
 	}
 
@@ -74,7 +78,7 @@ func (s *Service) SignUp(ctx context.Context, input SignUpInput) (*user.User, er
 		return nil, err
 	}
 
-	newUser, err := user.NewUser(input.Email, input.Username, string(hashBytes))
+	newUser, err := user.NewUser(email, username, string(hashBytes))
 
 	if err != nil {
 		return nil, err
@@ -83,7 +87,9 @@ func (s *Service) SignUp(ctx context.Context, input SignUpInput) (*user.User, er
 	return s.userRepo.Save(ctx, newUser)
 }
 func (s *Service) SignIn(ctx context.Context, input SignInInput) (*auth.TokenPair, error) {
-	u, err := s.userRepo.GetByEmail(ctx, input.Email)
+	email := strings.ToLower(strings.TrimSpace(input.Email))
+
+	u, err := s.userRepo.GetByEmail(ctx, email)
 
 	if err != nil {
 		return nil, user.ErrInvalidCredentials
@@ -103,6 +109,7 @@ func (s *Service) GenerateTokenPair(ctx context.Context, id uuid.UUID, username 
 		ID:       id,
 		Username: username,
 		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        uuid.NewString(),
 			ExpiresAt: jwt.NewNumericDate(now.Add(s.accessTTL)),
 			IssuedAt:  jwt.NewNumericDate(now),
 		},
@@ -118,6 +125,7 @@ func (s *Service) GenerateTokenPair(ctx context.Context, id uuid.UUID, username 
 		ID:       id,
 		Username: username,
 		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        uuid.NewString(),
 			ExpiresAt: jwt.NewNumericDate(now.Add(s.refreshTTL)),
 			IssuedAt:  jwt.NewNumericDate(now),
 		},
